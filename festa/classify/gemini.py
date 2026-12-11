@@ -1,9 +1,8 @@
-"""Gemini zero-shot classifier (category or 2-digit golongan pokok).
+"""Gemini zero-shot classifier (KBLI category or 2-digit) + sentiment in one call.
 
-Needs the `google-generativeai` package and a Gemini API key. Classifies in
-batches to keep request count (and cost) low. The API key is supplied by the
-caller — never hard-coded — so the public app can read it from a UI field or
-from st.secrets.
+Needs the `google-generativeai` package and a Gemini API key (supplied by the
+caller, never hard-coded). Classifies in batches to keep request count low, and
+returns KBLI code + sentiment together so sentiment costs no extra API calls.
 """
 import json
 import re
@@ -13,10 +12,17 @@ from ..kbli import category_names, golongan_pokok_divisions, load_categories
 from .base import (LEVEL_CATEGORY, LEVEL_DIVISION, BaseClassifier,
                    Classification)
 
+_SENTIMENT_MAP = {
+    "positif": "Positif", "positive": "Positif",
+    "negatif": "Negatif", "negative": "Negatif",
+    "netral": "Netral", "neutral": "Netral",
+}
+
 
 class GeminiClassifier(BaseClassifier):
     name = "gemini"
     supported_levels = (LEVEL_CATEGORY, LEVEL_DIVISION)
+    provides_sentiment = True
 
     def __init__(self, api_key: str, model: str = GEMINI_DEFAULT_MODEL,
                  batch_size: int = GEMINI_BATCH_SIZE):
@@ -35,7 +41,7 @@ class GeminiClassifier(BaseClassifier):
         self.batch_size = max(1, batch_size)
         self._cat_names = category_names()
 
-    # ---- prompt building -------------------------------------------------
+    # ---- prompt ----------------------------------------------------------
     def _taxonomy_block(self, level):
         if level == LEVEL_DIVISION:
             lines = [f"{d['code']}\t{d['category']}\t{d['name']}"
@@ -51,17 +57,17 @@ class GeminiClassifier(BaseClassifier):
     def _prompt(self, batch, level):
         items = "\n".join(f"{i+1}. {t}" for i, t in enumerate(batch))
         code_kind = "kode golongan pokok 2 digit" if level == LEVEL_DIVISION else "huruf kategori"
-        return f"""Anda adalah pengklasifikasi berita ekonomi ke dalam KBLI 2025.
+        return f"""Anda menganalisis berita ekonomi daerah (KBLI 2025) dan sentimennya.
 {self._taxonomy_block(level)}
 
-Klasifikasikan setiap berita berikut (berdasarkan judul/ringkasan) ke {code_kind} yang paling mencerminkan aktivitas ekonomi utamanya.
+Untuk setiap berita: (1) tentukan {code_kind} KBLI yang paling mencerminkan aktivitas ekonomi utamanya, dan (2) tentukan sentimen beritanya: "positif", "netral", atau "negatif".
 
 Berita:
 {items}
 
 Jawab HANYA dengan array JSON, satu objek per berita, urut sesuai nomor:
-[{{"n": 1, "code": "...", "confidence": 0.0}}]
-confidence antara 0 dan 1. Jangan tambahkan teks lain."""
+[{{"n": 1, "code": "...", "confidence": 0.0, "sentiment": "netral"}}]
+confidence antara 0 dan 1. Tanpa teks lain."""
 
     # ---- parsing ---------------------------------------------------------
     @staticmethod
@@ -76,8 +82,9 @@ confidence antara 0 dan 1. Jangan tambahkan teks lain."""
         out = {}
         for obj in data:
             try:
+                sentiment = _SENTIMENT_MAP.get(str(obj.get("sentiment", "")).strip().lower(), "")
                 out[int(obj["n"])] = (str(obj["code"]).strip(),
-                                      float(obj.get("confidence", 0.0)))
+                                      float(obj.get("confidence", 0.0)), sentiment)
             except (KeyError, ValueError, TypeError):
                 continue
         return out
@@ -105,11 +112,12 @@ confidence antara 0 dan 1. Jangan tambahkan teks lain."""
             except Exception:
                 parsed = {}
             for j in range(len(batch)):
-                code, conf = parsed.get(j + 1, ("", 0.0))
+                code, conf, sentiment = parsed.get(j + 1, ("", 0.0, ""))
                 if code:
                     results[start + j] = Classification(
                         code=code, name=self._name_for(code, level),
-                        confidence=round(conf, 3), level=level, method=self.name)
+                        confidence=round(conf, 3), level=level, method=self.name,
+                        sentiment=sentiment)
             done += len(batch)
             if progress:
                 progress(done, len(texts))

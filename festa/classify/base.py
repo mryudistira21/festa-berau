@@ -15,8 +15,11 @@ class Classification:
     confidence: float         # 0..1
     level: str = LEVEL_CATEGORY
     method: str = ""          # which backend produced it
-    # top alternative guesses: list of (code, name, score)
     alternatives: List[Tuple[str, str, float]] = field(default_factory=list)
+    # sentiment, filled by the Gemini backend; left blank by local backends
+    # (the pipeline then applies the local lexicon).
+    sentiment: str = ""       # "Positif" | "Netral" | "Negatif" | ""
+    sentiment_score: float = 0.0
 
     @classmethod
     def empty(cls, level=LEVEL_CATEGORY, method=""):
@@ -29,6 +32,7 @@ class BaseClassifier:
 
     name = "base"
     supported_levels = (LEVEL_CATEGORY,)
+    provides_sentiment = False
 
     def supports(self, level: str) -> bool:
         return level in self.supported_levels

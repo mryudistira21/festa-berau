@@ -1,8 +1,11 @@
-"""KABITA-style dashboard: news volume per KBLI sector, over time and by source."""
+"""KABITA-style dashboard: news volume per KBLI sector, trend, and sentiment."""
 import pandas as pd
 import streamlit as st
 
+from .config import SENTIMENT_LABELS
 from .kbli import category_names
+
+_SENTIMENT_ORDER = SENTIMENT_LABELS  # Positif, Netral, Negatif
 
 
 def category_summary(df: pd.DataFrame) -> pd.DataFrame:
@@ -13,10 +16,6 @@ def category_summary(df: pd.DataFrame) -> pd.DataFrame:
     counts["kategori"] = counts["code"].map(lambda c: names.get(c, "Tidak terklasifikasi"))
     counts["label"] = counts["code"] + " — " + counts["kategori"]
     return counts
-
-
-def _parse_dates(df: pd.DataFrame) -> pd.Series:
-    return pd.to_datetime(df.get("date"), errors="coerce", dayfirst=False)
 
 
 def render(df: pd.DataFrame) -> None:
@@ -37,16 +36,22 @@ def render(df: pd.DataFrame) -> None:
     c3.metric("Rata-rata confidence", f"{avg_conf:.0%}" if classified else "—")
     c4.metric("Sektor KBLI aktif", df.loc[df['kbli_code'] != '?', 'kbli_code'].nunique())
 
-    summary = category_summary(df)
+    # Sentiment overview
+    if "sentiment" in df.columns:
+        counts = df["sentiment"].value_counts()
+        s1, s2, s3 = st.columns(3)
+        s1.metric("😊 Positif", int(counts.get("Positif", 0)))
+        s2.metric("😐 Netral", int(counts.get("Netral", 0)))
+        s3.metric("☹️ Negatif", int(counts.get("Negatif", 0)))
 
+    summary = category_summary(df)
     st.subheader("Jumlah berita per sektor KBLI")
-    chart_df = summary.set_index("label")["jumlah"]
-    st.bar_chart(chart_df, horizontal=True)
+    st.bar_chart(summary.set_index("label")["jumlah"], horizontal=True)
 
     # Trend over time (monthly) for the top sectors
-    dates = _parse_dates(df)
+    dates = pd.to_datetime(df.get("date"), errors="coerce", utc=True)
     if dates.notna().any():
-        trend = df.assign(_month=dates.dt.to_period("M").astype(str))
+        trend = df.assign(_month=dates.dt.tz_localize(None).dt.to_period("M").astype(str))
         trend = trend[trend["kbli_code"] != "?"]
         top_codes = summary[summary["code"] != "?"]["code"].head(5).tolist()
         trend = trend[trend["kbli_code"].isin(top_codes)]
@@ -55,6 +60,17 @@ def render(df: pd.DataFrame) -> None:
                      .unstack(fill_value=0).sort_index())
             st.subheader("Tren bulanan (5 sektor teratas)")
             st.line_chart(pivot)
+
+    # Sentiment by sector
+    if "sentiment" in df.columns:
+        with st.expander("Sentimen per sektor"):
+            pivot = (df[df["kbli_code"] != "?"]
+                     .pivot_table(index="kbli_code", columns="sentiment",
+                                  aggfunc="size", fill_value=0))
+            for col in _SENTIMENT_ORDER:
+                if col not in pivot.columns:
+                    pivot[col] = 0
+            st.bar_chart(pivot[_SENTIMENT_ORDER])
 
     with st.expander("Rincian jumlah per sektor"):
         st.dataframe(summary[["code", "kategori", "jumlah"]],

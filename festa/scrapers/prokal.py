@@ -1,45 +1,61 @@
 """Scraper for Prokal (prokal.co).
 
-Prokal is now a Laravel + Inertia.js SPA: the search page embeds the article
-list as JSON in `<div id="app" data-page="{...}">`, so we parse that JSON
-instead of CSS classes (the old `div.latest__item` markup no longer exists).
+Prokal is a Laravel + Inertia.js SSR app. The search page embeds the page object
+as JSON inside `<script data-page="app" type="application/json">`. Articles live
+at props.news.data; each has article_id, slug, description (lead paragraph), and
+a nested category {name, slug}. Article URL = /{category.slug}/{article_id}/{slug}.
+Results are newest-first with props.news.paginatorInfo.hasMorePages.
 """
 import pandas as pd
 
-from ..config import MAX_PAGES
 from ..model import make_article
-from ._inertia import extract_data_page, find_article_list, normalize_article
+from ._inertia import extract_data_page
 from .base import day_bounds, fetch_page
 
 SOURCE = "Prokal"
 BASE = "https://www.prokal.co"
+MAX_PAGES = 30
+
+
+def _build_url(item):
+    cat = (item.get("category") or {}).get("slug") or "berau"
+    art_id, slug = item.get("article_id", ""), item.get("slug", "")
+    return f"{BASE}/{cat}/{art_id}/{slug}" if art_id and slug else ""
 
 
 def scrape(start_date, end_date, max_pages=MAX_PAGES):
-    articles = []
     start_dt, end_dt = day_bounds(start_date, end_date)
+    articles = []
     page = 1
     while page <= max_pages:
-        url = f"{BASE}/search?q=berau&sort=latest&page={page}"
-        resp = fetch_page(url)
+        resp = fetch_page(f"{BASE}/search?q=berau&sort=latest&page={page}")
         if not resp:
             break
-        props = extract_data_page(resp.content).get("props", {})
-        rows = find_article_list(props)
+        news = (extract_data_page(resp.content).get("props") or {}).get("news") or {}
+        rows = news.get("data") or []
         if not rows:
             break
-        for raw in rows:
-            art = normalize_article(raw, base_url=BASE)
-            if not art["title"]:
-                continue
-            dt = pd.to_datetime(art["date"], errors="coerce")
-            # keep if date is unknown, or within the requested range
+
+        reached_old = False
+        for it in rows:
+            title = (it.get("title") or "").strip()
+            cat = (it.get("category") or {}).get("name", "")
+            ts = it.get("timestamp") or it.get("date", "")
+            dt = pd.to_datetime(ts, errors="coerce")
             if pd.notna(dt):
                 dt = dt.tz_localize(None) if dt.tzinfo else dt
-                if not (start_dt <= dt <= end_dt):
+                if dt < start_dt:
+                    reached_old = True
                     continue
-            articles.append(make_article(
-                title=art["title"], portal_category=art["category"],
-                date=art["date"], url=art["url"], source=SOURCE))
+                if dt > end_dt:
+                    continue
+            if title:
+                articles.append(make_article(
+                    title=title, portal_category=cat, date=it.get("date", ts),
+                    url=_build_url(it), source=SOURCE,
+                    body=(it.get("description") or "").strip()))
+
+        if reached_old or not (news.get("paginatorInfo") or {}).get("hasMorePages"):
+            break
         page += 1
     return articles

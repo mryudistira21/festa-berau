@@ -1,98 +1,72 @@
 """Scraper for Berau Terkini (berauterkini.co.id).
 
-The site was redesigned, so the old date-indexed HTML (`indeks-item media`) is
-gone. We try, in order:
-  1. WordPress REST API (/wp-json/wp/v2/posts) — survives theme redesigns.
-  2. Inertia.js `data-page` JSON on the index/search page.
-  3. Legacy date-indexed HTML (kept as a last-resort fallback).
-Berau Terkini is a Berau-local paper, so every article is already Berau-relevant
-— we date-filter but don't keyword-filter.
+Redesigned late 2026 but still WordPress with a server-rendered index at
+/indeks/. Article cards: `article.bt-news-card-row` containing the title
+(`h2.bt-news-card-title a`), ISO datetime (`time.bt-news-card-time[datetime]`),
+category (`a.bt-cat-pill` or `span.bt-badge`), and a lead excerpt
+(`p.bt-news-card-excerpt`). Pagination is `?hal=N` (newest first), so we page
+until articles fall before the start date.
+
+Berau Terkini is a Berau-local paper, so every article is Berau-relevant — we
+date-filter but don't keyword-filter.
 """
 import pandas as pd
 from bs4 import BeautifulSoup
 
-from ..config import MAX_PAGES
 from ..model import make_article
-from ._inertia import (extract_data_page, find_article_list, normalize_article,
-                       wp_rest_posts)
-from .base import day_bounds, fetch_page, get_date_range
+from .base import day_bounds, fetch_page
 
 SOURCE = "Berau Terkini"
 BASE = "https://berauterkini.co.id"
+MAX_PAGES = 60          # pagination is cheap; we stop early at the start date
 
 
-def _in_range(date_str, start_dt, end_dt):
-    """True if date is within range OR unparseable (don't silently drop)."""
-    dt = pd.to_datetime(date_str, errors="coerce")
-    if pd.isna(dt):
-        return True
-    dt = dt.tz_localize(None) if dt.tzinfo else dt
-    return start_dt <= dt <= end_dt
-
-
-def _build(rows, start_dt, end_dt):
-    out = []
-    for r in rows:
-        if not r.get("title"):
-            continue
-        if not _in_range(r.get("date", ""), start_dt, end_dt):
-            continue
-        out.append(make_article(title=r["title"], portal_category=r.get("category", ""),
-                                date=r.get("date", ""), url=r.get("url", ""), source=SOURCE))
-    return out
-
-
-def _try_wp(start_dt, end_dt, max_pages):
-    rows = wp_rest_posts(BASE, search="", max_pages=max_pages)
-    return _build(rows, start_dt, end_dt)
-
-
-def _try_inertia(start_dt, end_dt):
-    for path in ("/indeks/", "/?s=berau", "/"):
-        resp = fetch_page(f"{BASE}{path}", retries=2)
-        if not resp:
-            continue
-        props = extract_data_page(resp.content).get("props", {})
-        rows = [normalize_article(x, base_url=BASE) for x in find_article_list(props)]
-        built = _build(rows, start_dt, end_dt)
-        if built:
-            return built
-    return []
-
-
-def _try_legacy_html(start_date, end_date):
-    out = []
-    for date_str in get_date_range(start_date, end_date):
-        page = 1
-        while True:
-            url = (f"{BASE}/indeks/page/{page}/?category=all&date={date_str}")
-            resp = fetch_page(url)
-            if not resp:
-                break
-            soup = BeautifulSoup(resp.content, "html.parser")
-            items = soup.find_all(class_="indeks-item media")
-            if not items:
-                break
-            for it in items:
-                link = it.find("a")
-                title = it.find("a", class_="media-title")
-                out.append(make_article(
-                    title=title.text if title else "",
-                    portal_category=(it.find("div", class_="indeks-category").text
-                                     if it.find("div", class_="indeks-category") else ""),
-                    date=(it.find("div", class_="indeks-date").text
-                          if it.find("div", class_="indeks-date") else date_str),
-                    url=link["href"] if link else "", source=SOURCE))
-            page += 1
-    return out
+def _text(node):
+    return node.get_text(strip=True) if node else ""
 
 
 def scrape(start_date, end_date, max_pages=MAX_PAGES):
     start_dt, end_dt = day_bounds(start_date, end_date)
-    for attempt in (lambda: _try_wp(start_dt, end_dt, max_pages),
-                    lambda: _try_inertia(start_dt, end_dt)):
-        rows = attempt()
-        if rows:
-            return rows
-    # last resort: original date-indexed HTML (only if the old markup still exists)
-    return _try_legacy_html(start_date, end_date)
+    articles = []
+    page = 1
+    while page <= max_pages:
+        resp = fetch_page(f"{BASE}/indeks/?hal={page}")
+        if not resp:
+            break
+        soup = BeautifulSoup(resp.content, "html.parser")
+        cards = soup.find_all("article", class_="bt-news-card-row")
+        if not cards:
+            break
+
+        reached_old = False
+        for card in cards:
+            title_tag = card.find("h2", class_="bt-news-card-title")
+            link = title_tag.find("a") if title_tag else None
+            title = _text(link)
+            url = link["href"] if link and link.has_attr("href") else ""
+
+            time_tag = card.find("time", class_="bt-news-card-time")
+            date_iso = (time_tag["datetime"] if time_tag and time_tag.has_attr("datetime")
+                        else _text(time_tag))
+
+            pill = card.find("a", class_="bt-cat-pill") or card.find("span", class_="bt-badge")
+            category = _text(pill)
+            body = _text(card.find("p", class_="bt-news-card-excerpt"))
+
+            dt = pd.to_datetime(date_iso, errors="coerce")
+            if pd.notna(dt):
+                dt = dt.tz_localize(None) if dt.tzinfo else dt
+                if dt < start_dt:
+                    reached_old = True      # newest-first: everything after is older
+                    continue
+                if dt > end_dt:
+                    continue
+            if title:
+                articles.append(make_article(
+                    title=title, portal_category=category, date=date_iso,
+                    url=url, source=SOURCE, body=body))
+
+        if reached_old:
+            break
+        page += 1
+    return articles

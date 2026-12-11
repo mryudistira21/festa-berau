@@ -5,6 +5,9 @@
 NEWS_SOURCES = ["Berau Terkini", "Benuanta", "Detik", "Prokal"]
 DEFAULT_SOURCES = ["Berau Terkini"]
 
+# Default scrape window (days back from today) — keeps the first run fast.
+DEFAULT_LOOKBACK_DAYS = 30
+
 # HTTP
 REQUEST_TIMEOUT = 10        # seconds per request
 REQUEST_RETRIES = 3
@@ -16,7 +19,7 @@ USER_AGENT = (
 HEADERS = {"User-Agent": USER_AGENT}
 
 # Scraper safety limits
-MAX_PAGES = 10             # cap pages per paginated source
+MAX_PAGES = 10             # cap pages per paginated source (per-source overrides exist)
 
 # Classification
 CLASSIFIER_BACKENDS = ["Local (offline)", "Gemini (zero-shot)"]
@@ -24,5 +27,7 @@ DEFAULT_BACKEND = "Local (offline)"
 GEMINI_DEFAULT_MODEL = "gemini-2.0-flash"
 GEMINI_BATCH_SIZE = 20     # titles per Gemini request (cost/latency control)
 
-# Columns produced after classification (added to each article dict)
+# Columns added to each article dict after analysis
 KBLI_COLUMNS = ["kbli_code", "kbli_name", "kbli_confidence", "kbli_level", "kbli_method"]
+SENTIMENT_COLUMNS = ["sentiment", "sentiment_score"]
+SENTIMENT_LABELS = ["Positif", "Netral", "Negatif"]
