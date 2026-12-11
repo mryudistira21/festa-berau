@@ -1,46 +1,45 @@
-"""Scraper for Prokal (prokal.co) search, query 'berau'."""
-import re
-from datetime import datetime
+"""Scraper for Prokal (prokal.co).
 
-from bs4 import BeautifulSoup
+Prokal is now a Laravel + Inertia.js SPA: the search page embeds the article
+list as JSON in `<div id="app" data-page="{...}">`, so we parse that JSON
+instead of CSS classes (the old `div.latest__item` markup no longer exists).
+"""
+import pandas as pd
 
 from ..config import MAX_PAGES
 from ..model import make_article
-from .base import day_bounds, fetch_page, translate_date
+from ._inertia import extract_data_page, find_article_list, normalize_article
+from .base import day_bounds, fetch_page
 
 SOURCE = "Prokal"
+BASE = "https://www.prokal.co"
 
 
 def scrape(start_date, end_date, max_pages=MAX_PAGES):
     articles = []
     start_dt, end_dt = day_bounds(start_date, end_date)
-    base = "https://www.prokal.co/search?q=berau&sort=latest&page="
     page = 1
     while page <= max_pages:
-        resp = fetch_page(f"{base}{page}")
+        url = f"{BASE}/search?q=berau&sort=latest&page={page}"
+        resp = fetch_page(url)
         if not resp:
             break
-        soup = BeautifulSoup(resp.content, "html.parser")
-        items = soup.find_all("div", class_="latest__item")
-        if not items:
+        props = extract_data_page(resp.content).get("props", {})
+        rows = find_article_list(props)
+        if not rows:
             break
-        for it in items:
-            try:
-                link = it.find("a")["href"].strip()
-                raw = it.find("date", class_="latest__date").text.strip().split("|")[0]
-                clean = re.sub(r"citation_\d+", "", raw).strip()
-                art_dt = datetime.strptime(translate_date(clean), "%A, %d %B %Y")
-                if start_dt <= art_dt <= end_dt:
-                    articles.append(make_article(
-                        title=it.find("h2").text,
-                        portal_category=it.find("h4").text,
-                        date=clean,
-                        url=link,
-                        source=SOURCE,
-                    ))
-            except Exception:
+        for raw in rows:
+            art = normalize_article(raw, base_url=BASE)
+            if not art["title"]:
                 continue
-        if not soup.find("a", class_="next"):
-            break
+            dt = pd.to_datetime(art["date"], errors="coerce")
+            # keep if date is unknown, or within the requested range
+            if pd.notna(dt):
+                dt = dt.tz_localize(None) if dt.tzinfo else dt
+                if not (start_dt <= dt <= end_dt):
+                    continue
+            articles.append(make_article(
+                title=art["title"], portal_category=art["category"],
+                date=art["date"], url=art["url"], source=SOURCE))
         page += 1
     return articles

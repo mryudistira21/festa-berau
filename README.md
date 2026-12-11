@@ -78,9 +78,23 @@ on purpose — too heavy for Streamlit Cloud's free tier).
   **Verify and complete it before relying on 2-digit results.** Category-level
   classification does not depend on this file.
 
+## Scraper strategy (Dec 2026)
+
+Portals change; the scrapers now prefer stable data sources over CSS classes:
+
+- **Berau Terkini** — redesigned. Tries WordPress REST API → Inertia `data-page`
+  JSON → legacy date-indexed HTML, in that order.
+- **Benuanta** — server-rendered WordPress; HTML scraping still works.
+- **Prokal** — Laravel + Inertia.js SPA; the article list is parsed from the
+  `<div id="app" data-page="{…}">` JSON (see `festa/scrapers/_inertia.py`).
+- **Detik** — HTML search results.
+
+> **Note:** some portals block datacenter IPs. If a source returns 0 from
+> Streamlit Cloud but works when you run Festa locally, that's IP blocking, not a
+> selector bug — route through a proxy or run locally.
+
 ## Notes
 
-- Scrapers depend on each portal's HTML; if a site changes markup, update the
-  matching module in `festa/scrapers/`.
+- If a site changes again, update the matching module in `festa/scrapers/`.
 - Keyword tuning: edit the `keywords` array of a category in
   `kbli_reference.json` — no code change needed.
