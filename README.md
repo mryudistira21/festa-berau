@@ -10,6 +10,8 @@ Live app: https://festa-berau.streamlit.app/
 ## What's new in v2
 
 - **KBLI 2025 classification** of every scraped article (category level A–V).
+- **Sentiment** (Positif / Netral / Negatif) per article — local Indonesian
+  lexicon offline, or from Gemini in the same call (no extra cost).
 - **Two classifier backends**, selectable in the UI:
   - **Local (offline)** — keyword/rule-based. No model download, runs on
     Streamlit Cloud's free tier. *Default.*
@@ -78,9 +80,29 @@ on purpose — too heavy for Streamlit Cloud's free tier).
   **Verify and complete it before relying on 2-digit results.** Category-level
   classification does not depend on this file.
 
+## Scraper strategy (Dec 2026)
+
+Portals change; the scrapers now prefer stable data sources over CSS classes:
+
+- **Berau Terkini** — redesigned (still WordPress). Scrapes the server-rendered
+  `/indeks/?hal=N` index: `article.bt-news-card-row` cards (title, ISO
+  `time[datetime]`, `bt-cat-pill` category, `bt-news-card-excerpt` lead). Pages
+  newest-first and stops at the start date.
+- **Benuanta** — server-rendered WordPress; HTML scraping still works.
+- **Prokal** — Laravel + Inertia.js SSR; the article list is parsed from the
+  `<script data-page type="application/json">` JSON at `props.news.data`
+  (see `festa/scrapers/_inertia.py`). URLs are `/{category}/{article_id}/{slug}`.
+- **Detik** — HTML search results.
+
+Berau Terkini and Prokal already return a lead excerpt, so the extra
+lead-paragraph fetch only runs for articles that lack one.
+
+> **Note:** some portals block datacenter IPs. If a source returns 0 from
+> Streamlit Cloud but works when you run Festa locally, that's IP blocking, not a
+> selector bug — route through a proxy or run locally.
+
 ## Notes
 
-- Scrapers depend on each portal's HTML; if a site changes markup, update the
-  matching module in `festa/scrapers/`.
+- If a site changes again, update the matching module in `festa/scrapers/`.
 - Keyword tuning: edit the `keywords` array of a category in
   `kbli_reference.json` — no code change needed.
