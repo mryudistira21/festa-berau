@@ -54,8 +54,12 @@ def classify_articles(articles, classifier: BaseClassifier,
         art["kbli_level"] = res.level
         art["kbli_method"] = res.method
         if sentiment:
-            if res.sentiment:
-                art["sentiment"], art["sentiment_score"] = res.sentiment, res.sentiment_score
+            # getattr guards against a stale/cached classifier whose Classification
+            # predates the sentiment fields (e.g. Streamlit @st.cache_resource).
+            res_sent = getattr(res, "sentiment", "")
+            if res_sent:
+                art["sentiment"] = res_sent
+                art["sentiment_score"] = getattr(res, "sentiment_score", 0.0)
             else:
                 art["sentiment"], art["sentiment_score"] = lexicon.score(text)
     return articles

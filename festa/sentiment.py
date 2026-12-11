@@ -11,21 +11,20 @@ import re
 LABELS = ("Positif", "Netral", "Negatif")
 
 _POSITIVE = {
-    "berhasil", "sukses", "meningkat", "naik", "tumbuh", "untung", "juara",
-    "menang", "kemenangan", "prestasi", "penghargaan", "apresiasi", "dukung",
-    "mendukung", "dukungan", "sepakat", "resmikan", "meresmikan", "bangun",
-    "membangun", "pembangunan", "kembangkan", "mengembangkan", "perbaikan",
-    "bantu", "membantu", "bantuan", "sejahtera", "kesejahteraan", "maju",
-    "kemajuan", "positif", "optimis", "optimisme", "lancar", "aman", "selamat",
-    "sehat", "gratis", "hemat", "surplus", "panen", "rekor", "terbaik", "unggul",
-    "unggulan", "inovasi", "peluang", "investasi", "hibah", "raih", "meraih",
-    "lulus", "wisuda", "meriah", "antusias", "pulih", "membaik", "harapan",
-    "berkualitas", "berkembang", "produktif", "efektif", "efisien", "nyaman",
-    "bahagia", "senang", "syukur", "bersyukur", "menurun", "turun", "berkurang",
+    "berhasil", "sukses", "untung", "juara", "menang", "kemenangan", "prestasi",
+    "penghargaan", "apresiasi", "dukung", "mendukung", "dukungan", "sepakat",
+    "resmikan", "meresmikan", "bangun", "membangun", "pembangunan", "kembangkan",
+    "mengembangkan", "perbaikan", "bantu", "membantu", "bantuan", "sejahtera",
+    "kesejahteraan", "maju", "kemajuan", "positif", "optimis", "optimisme",
+    "lancar", "aman", "selamat", "sehat", "gratis", "hemat", "surplus", "panen",
+    "rekor", "terbaik", "unggul", "unggulan", "inovasi", "peluang", "investasi",
+    "hibah", "raih", "meraih", "lulus", "wisuda", "meriah", "antusias", "pulih",
+    "membaik", "harapan", "berkualitas", "produktif", "efektif", "efisien",
+    "nyaman", "bahagia", "senang", "syukur", "bersyukur",
 }
-# NB: for a BAD thing going down (angka kemiskinan menurun) the headline usually
-# pairs it with context; we keep "menurun/turun/berkurang" positive because in
-# Berau news they most often describe poverty/unemployment/prices falling.
+# Directional words (naik, turun, meningkat, menurun, berkurang) are deliberately
+# excluded: their valence depends on the subject ("harga naik" is bad, "kemiskinan
+# turun" is good), so counting them causes systematic errors.
 
 _NEGATIVE = {
     "gagal", "kegagalan", "anjlok", "merosot", "rugi", "kerugian", "korupsi",
@@ -43,9 +42,8 @@ _NEGATIVE = {
     "tunggak", "tunggakan", "telat", "batal", "dibatalkan", "tunda", "ditunda",
     "kritik", "dikritik", "geram", "kecewa", "kekecewaan", "resah", "cemas",
     "khawatir", "waspada", "ricuh", "bentrok", "razia", "tertibkan", "bongkar",
-    "dibongkar", "hiv", "kriminal", "lesu", "turun",
+    "dibongkar", "hiv", "kriminal", "lesu",
 }
-# "turun" appears in both sets intentionally — net effect cancels when ambiguous.
 
 _NEGATORS = {"tidak", "tak", "tanpa", "bukan", "belum", "kurang", "anti", "jangan"}
 

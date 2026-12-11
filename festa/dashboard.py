@@ -30,9 +30,14 @@ def render(df: pd.DataFrame) -> None:
     except Exception:
         avg_conf = 0.0
 
+    pct = (classified / total) if total else 0
+    st.caption(f"**{total}** berita terkumpul dalam rentang ini — "
+               f"**{classified}** terkait sektor KBLI ({pct:.0%}), "
+               f"{total - classified} tidak terklasifikasi.")
+
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total berita", total)
-    c2.metric("Terklasifikasi", classified)
+    c1.metric("Berita dalam rentang", total)
+    c2.metric("Terkait KBLI", classified, delta=f"{pct:.0%}", delta_color="off")
     c3.metric("Rata-rata confidence", f"{avg_conf:.0%}" if classified else "—")
     c4.metric("Sektor KBLI aktif", df.loc[df['kbli_code'] != '?', 'kbli_code'].nunique())
 
