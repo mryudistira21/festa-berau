@@ -1,0 +1,8 @@
+# Local extras — for running the optional offline *embedding* classifier on your
+# own machine (e.g. with your RTX 2070). NOT for Streamlit Cloud free tier:
+# torch + the model download are too heavy there.
+#
+#   pip install -r requirements-local.txt
+#
+-r requirements.txt
+sentence-transformers>=3.0

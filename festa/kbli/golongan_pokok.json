@@ -1,0 +1,349 @@
+{
+  "source": "Auto-extracted from KBLI 2025 book text layer (OCR).",
+  "needs_verification": true,
+  "warning": "INCOMPLETE and UNVERIFIED. ~68 of ~88 divisions captured; titles may contain OCR errors; category mapping uses standard ISIC Rev.5 ranges. Verify and complete against the KBLI 2025 book before relying on 2-digit results.",
+  "level": "golongan pokok (2 digit)",
+  "n_extracted": 68,
+  "divisions": [
+    {
+      "code": "02",
+      "category": "A",
+      "name": "Pengelolaan Kehutanan Dan Pemanenan Kayu"
+    },
+    {
+      "code": "03",
+      "category": "A",
+      "name": "Perikanan"
+    },
+    {
+      "code": "05",
+      "category": "B",
+      "name": "Pertambangan Batu Bara Dan Lignit"
+    },
+    {
+      "code": "06",
+      "category": "B",
+      "name": "Pertambangan Minyak Bumi Mentah Da"
+    },
+    {
+      "code": "07",
+      "category": "B",
+      "name": "Pertambangan Bijih Logam"
+    },
+    {
+      "code": "08",
+      "category": "B",
+      "name": "Pertambangan Danpenggalian Lainnya"
+    },
+    {
+      "code": "09",
+      "category": "B",
+      "name": "Aktivitas Jasa Penunjang Pertambangan"
+    },
+    {
+      "code": "10",
+      "category": "C",
+      "name": "Industri Makanan"
+    },
+    {
+      "code": "11",
+      "category": "C",
+      "name": "Industri Minuman"
+    },
+    {
+      "code": "12",
+      "category": "C",
+      "name": "Industri Produk Tembakau"
+    },
+    {
+      "code": "13",
+      "category": "C",
+      "name": "Industri Tekstil"
+    },
+    {
+      "code": "14",
+      "category": "C",
+      "name": "Industri Pakaian Jadi Dan Perlengkapannya (Apparel)"
+    },
+    {
+      "code": "15",
+      "category": "C",
+      "name": "Industri Kulit Dan Produk Sejenis"
+    },
+    {
+      "code": "16",
+      "category": "C",
+      "name": "Industri Kayu"
+    },
+    {
+      "code": "19",
+      "category": "C",
+      "name": "Industri Produk Dari Batu Bara Dan Pengilangan Minyak Bumi"
+    },
+    {
+      "code": "20",
+      "category": "C",
+      "name": "Industri Bahan Kimia Dan Barang Dari Bahan Kimia"
+    },
+    {
+      "code": "21",
+      "category": "C",
+      "name": "Industri Sediaan Farmasi, Obat Kimia, Dan Obat Tradisional"
+    },
+    {
+      "code": "22",
+      "category": "C",
+      "name": "Industri Barang Dari Karet Dan"
+    },
+    {
+      "code": "23",
+      "category": "C",
+      "name": "Industri Produk Mineral Nonlogam"
+    },
+    {
+      "code": "24",
+      "category": "C",
+      "name": "Industri Logam Dasar"
+    },
+    {
+      "code": "25",
+      "category": "C",
+      "name": "Industri Produk Logam Pabrikasi Bukan Mesin Dan"
+    },
+    {
+      "code": "26",
+      "category": "C",
+      "name": "Industri Produk Komputer, Elektronik, Dan Optik"
+    },
+    {
+      "code": "27",
+      "category": "C",
+      "name": "Industri Peralatan Listrik"
+    },
+    {
+      "code": "28",
+      "category": "C",
+      "name": "Industri Mesin Dan Perlengkapan Ytdl"
+    },
+    {
+      "code": "29",
+      "category": "C",
+      "name": "Industri Kendaraan Bermotor, Trailer, Dan Semitrailer"
+    },
+    {
+      "code": "30",
+      "category": "C",
+      "name": "Industri Alat Angkutan Lainnya"
+    },
+    {
+      "code": "31",
+      "category": "C",
+      "name": "Industri Furnitur"
+    },
+    {
+      "code": "32",
+      "category": "C",
+      "name": "Industri Produk Lainnya"
+    },
+    {
+      "code": "33",
+      "category": "C",
+      "name": "Reparasi, Pemeliharaan, Dan Pemasangan Mesin Dan Peralatan"
+    },
+    {
+      "code": "35",
+      "category": "D",
+      "name": "Penyediaan Listrik, Gas, Uapair Panas, Dan Udara Dingin"
+    },
+    {
+      "code": "36",
+      "category": "E",
+      "name": "Penampungan, Pengambilan, Pengolahan, Dan Penyediaan Air"
+    },
+    {
+      "code": "38",
+      "category": "E",
+      "name": "Pengumpulan, Pengolahan Dan Pembuangan Limbah Atau"
+    },
+    {
+      "code": "39",
+      "category": "E",
+      "name": "Aktivitas Remediasi Dan Pengelolaan Limbah Atau Sampah"
+    },
+    {
+      "code": "41",
+      "category": "F",
+      "name": "Konstruksi Gedung Hunian Dan Gedung Nonhunian"
+    },
+    {
+      "code": "43",
+      "category": "F",
+      "name": "Konstruksi Khusus"
+    },
+    {
+      "code": "46",
+      "category": "G",
+      "name": "Perdagangan Besar"
+    },
+    {
+      "code": "47",
+      "category": "G",
+      "name": "Perdagangan Eceran"
+    },
+    {
+      "code": "49",
+      "category": "H",
+      "name": "Transportasi Jalan, Transportasi Kereta Api, Dan"
+    },
+    {
+      "code": "50",
+      "category": "H",
+      "name": "Transportasi Perairan"
+    },
+    {
+      "code": "51",
+      "category": "H",
+      "name": "Transportasi Udara"
+    },
+    {
+      "code": "52",
+      "category": "H",
+      "name": "Pergudangan Dan Aktivitas Penunjang Transportasi"
+    },
+    {
+      "code": "56",
+      "category": "I",
+      "name": "Aktivitas Penyediaan Makanan Dan Minuman"
+    },
+    {
+      "code": "58",
+      "category": "J",
+      "name": "Aktivitas Penerbitan"
+    },
+    {
+      "code": "59",
+      "category": "J",
+      "name": "Aktivitas Produksi Film, Video, Dan Program Televisi, Serta"
+    },
+    {
+      "code": "60",
+      "category": "J",
+      "name": "Aktivitas Pemrograman, Penyiar"
+    },
+    {
+      "code": "65",
+      "category": "L",
+      "name": "Asuransi, Penjaminan, Reasuransi, Dan Dana Pensiun, Kecuali"
+    },
+    {
+      "code": "66",
+      "category": "L",
+      "name": "Aktivitas Penunjang Jasa Keuangan, Asuransi, Penjaminan Dan"
+    },
+    {
+      "code": "68",
+      "category": "M",
+      "name": "Aktivitas Real Estat"
+    },
+    {
+      "code": "69",
+      "category": "N",
+      "name": "Aktivitas Hukum Dan Akuntansi"
+    },
+    {
+      "code": "70",
+      "category": "N",
+      "name": "Aktivitas Kantor Pusat Dan Konsultansi Manajemen"
+    },
+    {
+      "code": "72",
+      "category": "N",
+      "name": "Penelitian Dan Pengembangan Ilmiah"
+    },
+    {
+      "code": "73",
+      "category": "N",
+      "name": "Aktivitas Periklanan, Penelitian Pasar, Dan Kehumasan"
+    },
+    {
+      "code": "74",
+      "category": "N",
+      "name": "Aktivitas Profesional, Ilmiah, Dan Teknis Lainnya"
+    },
+    {
+      "code": "75",
+      "category": "N",
+      "name": "Aktivitas Kesehatan Hewan (Veteriner)"
+    },
+    {
+      "code": "77",
+      "category": "O",
+      "name": "Penyewaan Dan Sewa Guna Usaha"
+    },
+    {
+      "code": "78",
+      "category": "O",
+      "name": "Aktivitas Ketenagakerjaan"
+    },
+    {
+      "code": "79",
+      "category": "O",
+      "name": "Aktivitas Agen Perjalanan, Penyelenggara Tur, Dan Jasa"
+    },
+    {
+      "code": "80",
+      "category": "O",
+      "name": "Aktivitas Investigasi Dan Keamanan"
+    },
+    {
+      "code": "81",
+      "category": "O",
+      "name": "Aktivitas Jasa Untuk Bangunan Dan Lanskap"
+    },
+    {
+      "code": "82",
+      "category": "O",
+      "name": "Aktivitas Administratif, Aktivitas Penunjang Kantor Dan"
+    },
+    {
+      "code": "84",
+      "category": "P",
+      "name": "Administrasi Pemerintahan Dan Pertahanan, Serta Jaminan"
+    },
+    {
+      "code": "85",
+      "category": "Q",
+      "name": "Pendidikan"
+    },
+    {
+      "code": "87",
+      "category": "R",
+      "name": "Aktivitas Perawatan Berbasis Residensial"
+    },
+    {
+      "code": "90",
+      "category": "S",
+      "name": "Aktivitas Penciptaan Karya Seni Dan Seni Pertunjukan"
+    },
+    {
+      "code": "91",
+      "category": "S",
+      "name": "Perpustakaan, Arsip, Museum, Dan Kegiatan Kebudayaan"
+    },
+    {
+      "code": "92",
+      "category": "S",
+      "name": "Aktivitas Perjudian Dan Pertaruhan"
+    },
+    {
+      "code": "93",
+      "category": "S",
+      "name": "Aktivitas Olahraga, Hiburan, Dan Rekreasi"
+    },
+    {
+      "code": "94",
+      "category": "T",
+      "name": "Aktivitas Keanggotaan Organisasi"
+    }
+  ]
+}
