@@ -4,17 +4,14 @@ Prokal is a Laravel + Inertia.js SSR app. The search page embeds the page object
 as JSON inside `<script data-page="app" type="application/json">`. Articles live
 at props.news.data; each has article_id, slug, description (lead paragraph), and
 a nested category {name, slug}. Article URL = /{category.slug}/{article_id}/{slug}.
-Results are newest-first with props.news.paginatorInfo.hasMorePages.
 """
-import pandas as pd
-
 from ..model import make_article
 from ._inertia import extract_data_page
-from .base import day_bounds, fetch_page
+from .base import day_bounds, fetch_page_status, normalize_to_wita
 
 SOURCE = "Prokal"
 BASE = "https://www.prokal.co"
-MAX_PAGES = 30
+MAX_PAGES = 20
 
 
 def _build_url(item):
@@ -28,8 +25,10 @@ def scrape(start_date, end_date, max_pages=MAX_PAGES):
     articles = []
     page = 1
     while page <= max_pages:
-        resp = fetch_page(f"{BASE}/search?q=berau&sort=latest&page={page}")
+        resp, err = fetch_page_status(f"{BASE}/search?q=berau&sort=latest&page={page}")
         if not resp:
+            if page == 1:
+                raise RuntimeError(f"Prokal gagal diakses: {err}")
             break
         news = (extract_data_page(resp.content).get("props") or {}).get("news") or {}
         rows = news.get("data") or []
@@ -41,17 +40,18 @@ def scrape(start_date, end_date, max_pages=MAX_PAGES):
             title = (it.get("title") or "").strip()
             cat = (it.get("category") or {}).get("name", "")
             ts = it.get("timestamp") or it.get("date", "")
-            dt = pd.to_datetime(ts, errors="coerce")
-            if pd.notna(dt):
-                dt = dt.tz_localize(None) if dt.tzinfo else dt
-                if dt < start_dt:
-                    reached_old = True
-                    continue
-                if dt > end_dt:
-                    continue
+            dt = normalize_to_wita(ts)
+            if dt is None:
+                continue
+            if dt < start_dt:
+                reached_old = True
+                continue
+            if dt > end_dt:
+                continue
             if title:
                 articles.append(make_article(
-                    title=title, portal_category=cat, date=it.get("date", ts),
+                    title=title, portal_category=cat,
+                    date=dt.strftime("%Y-%m-%d %H:%M"),
                     url=_build_url(it), source=SOURCE,
                     body=(it.get("description") or "").strip()))
 

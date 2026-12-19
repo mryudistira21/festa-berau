@@ -1,4 +1,4 @@
-"""Loaders for the bundled KBLI 2025 reference data."""
+"""Loaders for the bundled KBLI 2025 reference data and thematic extensions."""
 import json
 import os
 from functools import lru_cache
@@ -12,20 +12,33 @@ def load_reference() -> dict:
         return json.load(f)
 
 
-def load_categories() -> list:
-    """List of 22 category dicts: {code, name, scope, keywords}."""
-    return load_reference()["categories"]
+def load_categories(include_thematic: bool = False) -> list:
+    """List of 22 KBLI category dicts (optionally + thematic non-KBLI categories)."""
+    cats = list(load_reference()["categories"])
+    if include_thematic:
+        cats.extend(load_thematic_categories())
+    return cats
 
 
 @lru_cache(maxsize=1)
-def category_names() -> dict:
-    """Map category code -> name."""
-    return {c["code"]: c["name"] for c in load_categories()}
+def load_thematic_categories() -> list:
+    """Non-KBLI thematic categories (Kemiskinan, Tenaga Kerja & Pengangguran)."""
+    path = os.path.join(_DIR, "thematic_categories.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        return json.load(f).get("categories", [])
+
+
+@lru_cache(maxsize=2)
+def category_names(include_thematic: bool = True) -> dict:
+    """Map category code -> name (includes thematic categories by default)."""
+    return {c["code"]: c["name"] for c in load_categories(include_thematic=include_thematic)}
 
 
 @lru_cache(maxsize=1)
 def load_golongan_pokok() -> dict:
-    """2-digit divisions. NOTE: auto-extracted, needs_verification=True."""
+    """2-digit KBLI 2025 divisions (87 golongan pokok)."""
     with open(os.path.join(_DIR, "golongan_pokok.json"), encoding="utf-8") as f:
         return json.load(f)
 

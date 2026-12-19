@@ -6,4 +6,7 @@ venv/
 .env
 *.csv
 *.json.local
-.DS_Store
+*.DS_Store
+data/*.db
+*.toml
+!pyproject.toml

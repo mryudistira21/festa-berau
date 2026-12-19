@@ -1,27 +1,18 @@
-"""Classifier factory and the analysis pipeline (KBLI + sentiment).
-
-Backends:
-  - "local" / "keyword"   -> KeywordClassifier (offline, default, category only)
-  - "embedding"           -> EmbeddingClassifier (local, needs sentence-transformers)
-  - "gemini"              -> GeminiClassifier (needs google-generativeai + API key)
-
-Sentiment: the Gemini backend returns it in the same call; for local backends the
-offline lexicon (festa.sentiment) fills it in.
-"""
+"""Classifier factory and the analysis pipeline (KBLI + thematic + sentiment)."""
 from ..config import KBLI_COLUMNS, SENTIMENT_COLUMNS
 from ..model import classification_text
 from ..sentiment import LexiconSentiment
-from .base import (LEVEL_CATEGORY, LEVEL_DIVISION, BaseClassifier,
-                   Classification)
+from .base import (LEVEL_ALL, LEVEL_CATEGORY, LEVEL_DIVISION, LEVEL_THEMATIC,
+                   BaseClassifier, Classification)
 from .keyword import KeywordClassifier
 
-ANALYSIS_COLUMNS = KBLI_COLUMNS + SENTIMENT_COLUMNS
+ANALYSIS_COLUMNS = KBLI_COLUMNS + SENTIMENT_COLUMNS + ["classification_error"]
 
 
 def get_classifier(backend: str, **kwargs) -> BaseClassifier:
     key = (backend or "").strip().lower()
     if key in ("local", "local (offline)", "keyword", "local-keyword"):
-        return KeywordClassifier()
+        return KeywordClassifier(**kwargs)
     if key in ("embedding", "local-embedding"):
         from .embedding import EmbeddingClassifier
         return EmbeddingClassifier(**kwargs)
@@ -34,11 +25,7 @@ def get_classifier(backend: str, **kwargs) -> BaseClassifier:
 def classify_articles(articles, classifier: BaseClassifier,
                       level: str = LEVEL_CATEGORY, sentiment: bool = True,
                       progress=None):
-    """Classify a list of article dicts in place, adding KBLI + sentiment columns.
-
-    Falls back to category level if the backend doesn't support `level`. Sentiment
-    comes from the classifier when it provides it, otherwise from the local lexicon.
-    """
+    """Classify a list of article dicts in place, adding KBLI + sentiment columns."""
     if not classifier.supports(level):
         level = LEVEL_CATEGORY
     texts = [classification_text(a) for a in articles]
@@ -53,6 +40,8 @@ def classify_articles(articles, classifier: BaseClassifier,
         art["kbli_confidence"] = res.confidence
         art["kbli_level"] = res.level
         art["kbli_method"] = res.method
+        art["kbli_secondary"] = ", ".join(res.secondary_codes) if res.secondary_codes else ""
+        art["classification_error"] = res.error
         if sentiment:
             if res.sentiment:
                 art["sentiment"], art["sentiment_score"] = res.sentiment, res.sentiment_score
@@ -63,4 +52,5 @@ def classify_articles(articles, classifier: BaseClassifier,
 
 __all__ = ["get_classifier", "classify_articles", "Classification",
            "BaseClassifier", "LEVEL_CATEGORY", "LEVEL_DIVISION",
+           "LEVEL_THEMATIC", "LEVEL_ALL",
            "KBLI_COLUMNS", "SENTIMENT_COLUMNS", "ANALYSIS_COLUMNS"]

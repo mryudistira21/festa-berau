@@ -1,0 +1,26 @@
+name: Scheduled Ingestion
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 09:00 WITA daily
+  workflow_dispatch:
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      - name: Run ingestion
+        run: |
+          python -m festa.ingest --days 3
+      - name: Upload SQLite snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: festa-berau-db
+          path: data/festa_berau.db

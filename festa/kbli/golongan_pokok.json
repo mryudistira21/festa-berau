@@ -1,10 +1,14 @@
 {
-  "source": "Auto-extracted from KBLI 2025 book text layer (OCR).",
-  "needs_verification": true,
-  "warning": "INCOMPLETE and UNVERIFIED. ~68 of ~88 divisions captured; titles may contain OCR errors; category mapping uses standard ISIC Rev.5 ranges. Verify and complete against the KBLI 2025 book before relying on 2-digit results.",
+  "source": "Klasifikasi Baku Lapangan Usaha Indonesia (KBLI) 2025, BPS (KBLI_2025_Hierarchy.xlsx)",
+  "needs_verification": false,
   "level": "golongan pokok (2 digit)",
-  "n_extracted": 68,
+  "n_divisions": 87,
   "divisions": [
+    {
+      "code": "01",
+      "category": "A",
+      "name": "Pertanian Tanaman, Peternakan, Perburuan, Dan Kegiatan Jasa Terkait"
+    },
     {
       "code": "02",
       "category": "A",
@@ -23,7 +27,7 @@
     {
       "code": "06",
       "category": "B",
-      "name": "Pertambangan Minyak Bumi Mentah Da"
+      "name": "Pertambangan Minyak Bumi Mentah Dan Gas Alam"
     },
     {
       "code": "07",
@@ -33,7 +37,7 @@
     {
       "code": "08",
       "category": "B",
-      "name": "Pertambangan Danpenggalian Lainnya"
+      "name": "Pertambangan Dan Penggalian Lainnya"
     },
     {
       "code": "09",
@@ -73,7 +77,17 @@
     {
       "code": "16",
       "category": "C",
-      "name": "Industri Kayu"
+      "name": "Industri Kayu, Barang Dari Kayu Dan Gabus (Tidak Termasuk Furnitur); Industri Barang Anyaman Dari Bambu, Rotan, Dan Sejenisnya"
+    },
+    {
+      "code": "17",
+      "category": "C",
+      "name": "Industri Kertas Dan Barang Dari Kertas"
+    },
+    {
+      "code": "18",
+      "category": "C",
+      "name": "Pencetakan Dan Reproduksi Media Rekaman"
     },
     {
       "code": "19",
@@ -93,7 +107,7 @@
     {
       "code": "22",
       "category": "C",
-      "name": "Industri Barang Dari Karet Dan"
+      "name": "Industri Barang Dari Karet Dan Plastik"
     },
     {
       "code": "23",
@@ -108,7 +122,7 @@
     {
       "code": "25",
       "category": "C",
-      "name": "Industri Produk Logam Pabrikasi Bukan Mesin Dan"
+      "name": "Industri Produk Logam Pabrikasi Bukan Mesin Dan Peralatannya"
     },
     {
       "code": "26",
@@ -153,7 +167,7 @@
     {
       "code": "35",
       "category": "D",
-      "name": "Penyediaan Listrik, Gas, Uapair Panas, Dan Udara Dingin"
+      "name": "Penyediaan Listrik, Gas, Uap/Air Panas, Dan Udara Dingin"
     },
     {
       "code": "36",
@@ -161,19 +175,29 @@
       "name": "Penampungan, Pengambilan, Pengolahan, Dan Penyediaan Air"
     },
     {
+      "code": "37",
+      "category": "E",
+      "name": "Pengelolaan Air Limbah"
+    },
+    {
       "code": "38",
       "category": "E",
-      "name": "Pengumpulan, Pengolahan Dan Pembuangan Limbah Atau"
+      "name": "Pengumpulan, Pengolahan Dan Pembuangan Limbah Atau Sampah; Serta Aktivitas Pemulihan"
     },
     {
       "code": "39",
       "category": "E",
-      "name": "Aktivitas Remediasi Dan Pengelolaan Limbah Atau Sampah"
+      "name": "Aktivitas Remediasi Dan Pengelolaan Limbah Atau Sampah Lainnya"
     },
     {
       "code": "41",
       "category": "F",
       "name": "Konstruksi Gedung Hunian Dan Gedung Nonhunian"
+    },
+    {
+      "code": "42",
+      "category": "F",
+      "name": "Konstruksi Bangunan Sipil"
     },
     {
       "code": "43",
@@ -193,7 +217,7 @@
     {
       "code": "49",
       "category": "H",
-      "name": "Transportasi Jalan, Transportasi Kereta Api, Dan"
+      "name": "Transportasi Jalan, Transportasi Kereta Api, Dan Transportasi Melalui Saluran Pipa"
     },
     {
       "code": "50",
@@ -211,6 +235,16 @@
       "name": "Pergudangan Dan Aktivitas Penunjang Transportasi"
     },
     {
+      "code": "53",
+      "category": "H",
+      "name": "Aktivitas Pos Dan Kurir"
+    },
+    {
+      "code": "55",
+      "category": "I",
+      "name": "Penyediaan Akomodasi"
+    },
+    {
       "code": "56",
       "category": "I",
       "name": "Aktivitas Penyediaan Makanan Dan Minuman"
@@ -223,22 +257,42 @@
     {
       "code": "59",
       "category": "J",
-      "name": "Aktivitas Produksi Film, Video, Dan Program Televisi, Serta"
+      "name": "Aktivitas Produksi Film, Video, Dan Program Televisi, Serta Perekaman Suara Dan Penerbitan Musik"
     },
     {
       "code": "60",
       "category": "J",
-      "name": "Aktivitas Pemrograman, Penyiar"
+      "name": "Aktivitas Pemrograman, Penyiaran, Kantor Berita, Dan Distribusi Konten Lainnya"
+    },
+    {
+      "code": "61",
+      "category": "K",
+      "name": "Telekomunikasi"
+    },
+    {
+      "code": "62",
+      "category": "K",
+      "name": "Aktivitas Pemrograman, Konsultansi Komputer, Dan Aktivitas Terkait"
+    },
+    {
+      "code": "63",
+      "category": "K",
+      "name": "Aktivitas Jasa Infrastruktur Komputasi, Pengolahan Data, Hosting, Dan Informasi Lainnya"
+    },
+    {
+      "code": "64",
+      "category": "L",
+      "name": "Aktivitas Jasa Keuangan, Kecuali Asuransi Dan Dana Pensiun"
     },
     {
       "code": "65",
       "category": "L",
-      "name": "Asuransi, Penjaminan, Reasuransi, Dan Dana Pensiun, Kecuali"
+      "name": "Asuransi, Penjaminan, Reasuransi, Dan Dana Pensiun, Kecuali Jaminan Sosial Wajib"
     },
     {
       "code": "66",
       "category": "L",
-      "name": "Aktivitas Penunjang Jasa Keuangan, Asuransi, Penjaminan Dan"
+      "name": "Aktivitas Penunjang Jasa Keuangan, Asuransi, Penjaminan Dan Dana Pensiun"
     },
     {
       "code": "68",
@@ -254,6 +308,11 @@
       "code": "70",
       "category": "N",
       "name": "Aktivitas Kantor Pusat Dan Konsultansi Manajemen"
+    },
+    {
+      "code": "71",
+      "category": "N",
+      "name": "Aktivitas Arsitektural Dan Enjinering; Pengujian Dan Analisis Teknis"
     },
     {
       "code": "72",
@@ -288,7 +347,7 @@
     {
       "code": "79",
       "category": "O",
-      "name": "Aktivitas Agen Perjalanan, Penyelenggara Tur, Dan Jasa"
+      "name": "Aktivitas Agen Perjalanan, Penyelenggara Tur, Dan Jasa Terkait"
     },
     {
       "code": "80",
@@ -303,12 +362,12 @@
     {
       "code": "82",
       "category": "O",
-      "name": "Aktivitas Administratif, Aktivitas Penunjang Kantor Dan"
+      "name": "Aktivitas Administratif, Aktivitas Penunjang Kantor Dan Aktivitas Penunjang Usaha"
     },
     {
       "code": "84",
       "category": "P",
-      "name": "Administrasi Pemerintahan Dan Pertahanan, Serta Jaminan"
+      "name": "Administrasi Pemerintahan Dan Pertahanan, Serta Jaminan Sosial Wajib"
     },
     {
       "code": "85",
@@ -316,9 +375,19 @@
       "name": "Pendidikan"
     },
     {
+      "code": "86",
+      "category": "R",
+      "name": "Aktivitas Kesehatan Manusia"
+    },
+    {
       "code": "87",
       "category": "R",
       "name": "Aktivitas Perawatan Berbasis Residensial"
+    },
+    {
+      "code": "88",
+      "category": "R",
+      "name": "Aktivitas Sosial Tanpa Akomodasi"
     },
     {
       "code": "90",
@@ -328,7 +397,7 @@
     {
       "code": "91",
       "category": "S",
-      "name": "Perpustakaan, Arsip, Museum, Dan Kegiatan Kebudayaan"
+      "name": "Perpustakaan, Arsip, Museum, Dan Kegiatan Kebudayaan Lainnya"
     },
     {
       "code": "92",
@@ -344,6 +413,31 @@
       "code": "94",
       "category": "T",
       "name": "Aktivitas Keanggotaan Organisasi"
+    },
+    {
+      "code": "95",
+      "category": "T",
+      "name": "Reparasi Dan Pemeliharaan Komputer, Barang Keperluan Pribadi Dan Perlengkapan Rumah Tangga, Serta Kendaraan Bermotor Dan Sepeda Motor"
+    },
+    {
+      "code": "96",
+      "category": "T",
+      "name": "Aktivitas Jasa Perorangan"
+    },
+    {
+      "code": "97",
+      "category": "U",
+      "name": "Aktivitas Rumah Tangga Sebagai Pemberi Kerja Bagi Pekerja Rumah Tangga (Prt)"
+    },
+    {
+      "code": "98",
+      "category": "U",
+      "name": "Aktivitas Produksi Beragam Barang Dan Jasa Oleh Rumah Tangga Untuk Keperluan Sendiri"
+    },
+    {
+      "code": "99",
+      "category": "V",
+      "name": "Aktivitas Badan Internasional Dan Badan Ekstra Internasional Lainnya"
     }
   ]
 }
