@@ -37,12 +37,18 @@ def main():
     parser = argparse.ArgumentParser(description="Festa Berau scheduled news ingestion")
     parser.add_argument("--days", type=int, default=7, help="Lookback days")
     parser.add_argument("--no-body", action="store_true", help="Skip lead paragraph fetch")
+    parser.add_argument("--export-csv", type=str, default="", help="Optional CSV export path for uploading to Streamlit Cloud")
     args = parser.parse_args()
 
     saved, health = run_ingestion(days=args.days, fetch_body=not args.no_body)
     print(f"Saved {saved} articles.")
     for h in health:
         print(f"  - {h['source']}: {h['status']} ({h['count']} items, {h['latency_sec']}s) {h['error']}")
+    if args.export_csv:
+        from .storage import load_articles_df
+        df = load_articles_df(limit=5000)
+        df.to_csv(args.export_csv, index=False, encoding="utf-8")
+        print(f"Exported {len(df)} articles to {args.export_csv}")
 
 
 if __name__ == "__main__":

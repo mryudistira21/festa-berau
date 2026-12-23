@@ -207,6 +207,27 @@ def save_health_records(health: List[Dict], db_path: Optional[str] = None) -> No
             ))
 
 
+def filter_articles_df(df: pd.DataFrame, start_date=None, end_date=None,
+                       sources: Optional[List[str]] = None) -> pd.DataFrame:
+    """Filter an articles DataFrame by WITA date range and selected sources."""
+    if df is None or df.empty:
+        return df
+    out = df.copy()
+    if sources and "source" in out.columns:
+        out = out[out["source"].isin(sources)]
+    if (start_date is not None or end_date is not None) and "date" in out.columns:
+        parsed = pd.to_datetime(out["date"], errors="coerce", format="mixed")
+        if getattr(parsed.dt, "tz", None) is not None:
+            parsed = parsed.dt.tz_convert(TIMEZONE).dt.tz_localize(None)
+        days = parsed.dt.date
+        if start_date is not None:
+            out = out[days >= start_date]
+            days = days.loc[out.index]
+        if end_date is not None:
+            out = out[days <= end_date]
+    return out
+
+
 def load_articles_df(db_path: Optional[str] = None, limit: int = 2000) -> pd.DataFrame:
     init_db(db_path)
     with _connect(db_path) as conn:

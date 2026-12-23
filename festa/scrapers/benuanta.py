@@ -23,12 +23,22 @@ def scrape(start_date, end_date, max_pages=MAX_PAGES):
         items = soup.find_all("article")
         if not items:
             break
+
+        page_has_newer = False
+        page_has_dates = False
         for it in items:
             time_tag = it.find("time")
-            raw_ts = time_tag.get("datetime") if time_tag and time_tag.get("datetime") else (time_tag.get_text(strip=True) if time_tag else "")
+            raw_ts = (
+                time_tag.get("datetime")
+                if time_tag and time_tag.get("datetime")
+                else (time_tag.get_text(strip=True) if time_tag else "")
+            )
             art_dt = normalize_to_wita(raw_ts)
             if art_dt is None:
                 continue
+            page_has_dates = True
+            if art_dt >= start_dt:
+                page_has_newer = True
             if not (start_dt <= art_dt <= end_dt):
                 continue
             title_tag = it.find("h2") or it.find("h3")
@@ -42,6 +52,10 @@ def scrape(start_date, end_date, max_pages=MAX_PAGES):
                     url=link_tag["href"],
                     source=SOURCE,
                 ))
+
+        # Results are newest-first: stop immediately if the whole page is older than start_date
+        if page_has_dates and not page_has_newer:
+            break
         if not soup.find("a", class_="next page-numbers"):
             break
         page += 1

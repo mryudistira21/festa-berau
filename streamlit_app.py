@@ -15,8 +15,9 @@ from festa.intelligence import (BPS_BERAU_INDICATORS, enrich_intelligence,
                                 generate_weekly_briefing)
 from festa.kbli import category_names
 from festa.scrapers import scrape_news_with_health
-from festa.storage import (load_articles_df, load_health_df, save_analyst_review,
-                           save_articles, save_health_records)
+from festa.storage import (filter_articles_df, load_articles_df, load_health_df,
+                           save_analyst_review, save_articles,
+                           save_health_records)
 from festa.validation import compute_classification_metrics
 
 st.set_page_config(page_title="Festa Berau", layout="wide")
@@ -100,12 +101,40 @@ with st.sidebar:
         help="Mengambil isi paragraf lengkap artikel untuk klasifikasi dan sentimen lokal yang lebih akurat (lebih lambat).",
     )
     dedup = st.checkbox("Hapus duplikat (judul + URL)", value=True)
+    filter_active_range = st.checkbox(
+        "Filter tampilan sesuai rentang tanggal & sumber",
+        value=True,
+        help="Jika dimatikan, seluruh riwayat artikel dari database akan ditampilkan.",
+    )
 
     run = st.button("Scrape & Analisis", type="primary", width="stretch")
 
     if st.button("Muat Riwayat Database", width="stretch"):
-        st.session_state.df = load_articles_df(limit=1000)
+        st.session_state.df = load_articles_df(limit=2000)
         st.rerun()
+
+    with st.expander("Impor Data Lokal (CSV/JSON)"):
+        st.caption(
+            "Jika portal berita memblokir IP Streamlit Cloud, jalankan scrape di lokal "
+            "lalu unggah hasil CSV/JSON di sini."
+        )
+        uploaded_data = st.file_uploader(
+            "Unggah hasil scrape", type=["csv", "json"], key="import_local_data"
+        )
+        if uploaded_data is not None and st.button("Simpan ke Aplikasi", width="stretch"):
+            try:
+                imp_df = (
+                    pd.read_csv(uploaded_data)
+                    if uploaded_data.name.lower().endswith(".csv")
+                    else pd.read_json(uploaded_data)
+                )
+                records = imp_df.to_dict(orient="records")
+                saved_n = save_articles(records)
+                st.session_state.df = load_articles_df(limit=2000)
+                st.success(f"Berhasil mengimpor {saved_n} artikel.")
+                st.rerun()
+            except Exception as exc:
+                st.error(f"Gagal mengimpor data: {exc}")
 
 
 # --------------------------------------------------------------------------- #
@@ -119,10 +148,17 @@ if run:
     st.session_state.df = None
 
     with st.spinner("Mengambil berita…"):
-        status = st.empty()
+        log_box = st.container()
+        progress_lines = []
+        status = log_box.empty()
+
+        def _on_progress(s, n):
+            progress_lines.append(f"• {s}: {n} berita")
+            status.markdown("  \n".join(progress_lines))
+
         articles, health = scrape_news_with_health(
-            start_date, end_date, sources,
-            progress=lambda s, n: status.write(f"• {s}: {n} berita"))
+            start_date, end_date, sources, progress=_on_progress
+        )
         st.session_state.health = health
         save_health_records(health)
 
@@ -174,13 +210,37 @@ if run:
     cluster_articles(articles)
     enrich_intelligence(articles)
     save_articles(articles)
-    st.session_state.df = load_articles_df(limit=1000)
+    st.session_state.df = load_articles_df(limit=2000)
+
+
+# --------------------------------------------------------------------------- #
+# Source Health Summary Banner (persists after scrape)
+# --------------------------------------------------------------------------- #
+if st.session_state.health:
+    h_err = [h for h in st.session_state.health if h["status"] == "error"]
+    h_empty = [h for h in st.session_state.health if h["status"] == "empty"]
+    if h_err:
+        err_msg = "; ".join(f"**{h['source']}** ({h['error']})" for h in h_err)
+        st.error(f"Kendala sumber berita: {err_msg}")
+    if h_empty:
+        emp_msg = ", ".join(f"**{h['source']}** ({h['latency_sec']}s)" for h in h_empty)
+        st.warning(f"Sumber tanpa berita pada rentang ini: {emp_msg}")
 
 
 # --------------------------------------------------------------------------- #
 # Results
 # --------------------------------------------------------------------------- #
-df = st.session_state.df
+raw_df = st.session_state.df
+df = (
+    filter_articles_df(raw_df, start_date=start_date, end_date=end_date, sources=sources)
+    if (filter_active_range and raw_df is not None and not raw_df.empty)
+    else raw_df
+)
+if raw_df is not None and not raw_df.empty and df is not None and len(df) != len(raw_df):
+    st.caption(
+        f"Menampilkan **{len(df)}** dari **{len(raw_df)}** artikel di database "
+        f"(difilter sesuai tanggal & sumber di sidebar)."
+    )
 if df is not None and not df.empty:
     tab_dash, tab_review, tab_intel, tab_data = st.tabs([
         "Dashboard",
