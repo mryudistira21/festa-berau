@@ -10,3 +10,8 @@ venv/
 data/*.db
 *.toml
 !pyproject.toml
+
+# PyInstaller build output
+build/
+dist/
+launcher/FestaBerau/

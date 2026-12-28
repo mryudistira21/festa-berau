@@ -1,0 +1,4 @@
+# Build dependencies for the Windows app (used by .github/workflows/desktop.yml).
+-r ../requirements.txt
+pyinstaller>=6.10
+pywebview>=5.3 ; sys_platform == "win32"
