@@ -1,4 +1,5 @@
 """Festa Berau — Local Economic Intelligence System (Streamlit)."""
+import os
 from datetime import date, timedelta
 
 import pandas as pd
@@ -113,10 +114,18 @@ with st.sidebar:
         st.session_state.df = load_articles_df(limit=2000)
         st.rerun()
 
+    if not os.environ.get("FESTA_DESKTOP"):  # hidden inside the Windows app itself
+        st.info(
+            "💻 Sebagian portal (mis. Berau Terkini, Prokal) memblokir server cloud, "
+            "jadi hasil di sini tidak lengkap. Untuk hasil lengkap, "
+            "[unduh Festa untuk Windows](https://github.com/mryudistira21/festa-berau/releases/latest) "
+            "— berjalan di komputer Anda sendiri."
+        )
+
     with st.expander("Impor Data Lokal (CSV/JSON)"):
         st.caption(
             "Jika portal berita memblokir IP Streamlit Cloud, jalankan scrape di lokal "
-            "lalu unggah hasil CSV/JSON di sini."
+            "(atau dengan Festa untuk Windows) lalu unggah hasil CSV/JSON di sini."
         )
         uploaded_data = st.file_uploader(
             "Unggah hasil scrape", type=["csv", "json"], key="import_local_data"

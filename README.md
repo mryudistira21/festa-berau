@@ -62,6 +62,34 @@ pip install -r requirements-local.txt
 Then enable it in code via `get_classifier("embedding")` (left off the public UI
 on purpose — too heavy for Streamlit Cloud's free tier).
 
+## Festa for Windows (full results)
+
+Some portals (Berau Terkini, Prokal) block cloud data centres, so the public
+Streamlit Cloud app only gets part of the news. The Windows versions run Festa on
+the user's own PC, so scraping goes through their own connection and returns full
+results. Download both from the
+[latest Release](https://github.com/mryudistira21/festa-berau/releases/latest):
+
+| Option | What users do | Notes |
+|---|---|---|
+| `FestaBerau-Windows.zip` | Extract → run `FestaBerau.exe` | Opens in its own window; no install, no Python needed; ~100+ MB |
+| `Jalankan-Festa.bat` | Double-click | Tiny; first run downloads Python + packages (needs internet); always runs the latest `main` |
+
+Both keep data in `%LOCALAPPDATA%\FestaBerau`. Windows SmartScreen warns about
+unsigned apps: **More info → Run anyway**.
+
+**Publishing a new version:** push a tag and GitHub Actions builds the `.exe`,
+smoke-tests it on Windows, and creates the Release with both files:
+
+```bash
+git tag v2.1.0
+git push origin v2.1.0
+```
+
+Files: `desktop/festa_desktop.py` (launcher), `desktop/FestaBerau.spec`
+(PyInstaller), `launcher/Jalankan-Festa.bat`, `.github/workflows/desktop.yml`.
+Local build: `pip install -r desktop/requirements-desktop.txt && pyinstaller desktop/FestaBerau.spec`.
+
 ## Classifier backends
 
 | Backend | Deps | Levels | Notes |
