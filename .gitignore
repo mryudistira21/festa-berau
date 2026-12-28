@@ -14,3 +14,4 @@ data/*.db
 # PyInstaller build output
 build/
 dist/
+launcher/FestaBerau/

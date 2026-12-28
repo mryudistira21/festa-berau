@@ -10,13 +10,24 @@ rem  Pertama kali: mengunduh uv (pengelola Python), kode Festa terbaru,
 rem  Python 3.11 dan paket-paketnya (beberapa menit). Berikutnya cepat.
 rem  Setiap dijalankan, kode Festa diperbarui otomatis jika ada internet.
 rem
-rem  Semua file disimpan di: %LOCALAPPDATA%\FestaBerau
-rem  (hapus folder itu untuk uninstall)
+rem  Portabel: semua file (Python, kode, data) disimpan di folder
+rem  "FestaBerau" di sebelah file .bat ini. Simpan .bat dan folder itu
+rem  bersama-sama. Hapus folder itu untuk uninstall.
+rem  Jika folder ini tidak bisa ditulisi, dipakai %LOCALAPPDATA%\FestaBerau.
 rem ==================================================================
 
 if not defined FESTA_REPO set "FESTA_REPO=mryudistira21/festa-berau"
 if not defined FESTA_BRANCH set "FESTA_BRANCH=main"
+
+if not defined FESTA_HOME set "FESTA_HOME=%~dp0FestaBerau"
+if not exist "%FESTA_HOME%\data" mkdir "%FESTA_HOME%\data" >nul 2>&1
+copy /y nul "%FESTA_HOME%\data\.write-test" >nul 2>&1
+if exist "%FESTA_HOME%\data\.write-test" goto home_ok
 set "FESTA_HOME=%LOCALAPPDATA%\FestaBerau"
+if not exist "%FESTA_HOME%\data" mkdir "%FESTA_HOME%\data"
+:home_ok
+del /q "%FESTA_HOME%\data\.write-test" >nul 2>&1
+
 set "UV_DIR=%FESTA_HOME%\uv"
 set "UV_EXE=%UV_DIR%\uv.exe"
 set "VENV_DIR=%FESTA_HOME%\venv"
@@ -29,10 +40,9 @@ set "UV_PYTHON_INSTALL_DIR=%FESTA_HOME%\python"
 set "PYTHONUTF8=1"
 set "PS=powershell -NoProfile -ExecutionPolicy Bypass -Command"
 
-if not exist "%FESTA_HOME%\data" mkdir "%FESTA_HOME%\data"
-
 echo.
 echo   ===============  Festa Berau  ===============
+echo   Folder: "%FESTA_HOME%"
 echo.
 
 rem ---------------- 1. uv -----------------------------------------

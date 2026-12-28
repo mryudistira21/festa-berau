@@ -49,12 +49,18 @@ jobs:
           $p = Start-Process -FilePath 'dist\FestaBerau\FestaBerau.exe' `
                 -ArgumentList @('--self-test', '--report', $report) -Wait -PassThru
           if (Test-Path $report) { Get-Content $report }
-          else { Get-Content "$env:LOCALAPPDATA\FestaBerau\festa.log" -ErrorAction SilentlyContinue }
+          else { Get-Content 'dist\FestaBerau\data\festa.log' -ErrorAction SilentlyContinue }
           if ($p.ExitCode -ne 0) { throw "Self-test failed (exit $($p.ExitCode))" }
+          # portable: data folder must sit next to FestaBerau.exe
+          if (-not (Test-Path 'dist\FestaBerau\data\festa.log')) { throw 'data folder not created next to the exe' }
+          Write-Host 'Portable data folder OK: dist\FestaBerau\data'
 
       - name: Package zip
         shell: pwsh
-        run: Compress-Archive -Path 'dist\FestaBerau' -DestinationPath 'FestaBerau-Windows.zip'
+        run: |
+          # don't ship the CI self-test's data folder; users' data stays untouched on update
+          Remove-Item -Recurse -Force 'dist\FestaBerau\data' -ErrorAction SilentlyContinue
+          Compress-Archive -Path 'dist\FestaBerau' -DestinationPath 'FestaBerau-Windows.zip'
 
       - uses: actions/upload-artifact@v4
         with:
@@ -77,6 +83,15 @@ jobs:
           FESTA_REPO: ${{ github.repository }}
           FESTA_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: call "launcher\Jalankan-Festa.bat"
+
+      - name: Check portable folder next to the .bat
+        shell: pwsh
+        run: |
+          foreach ($p in 'launcher\FestaBerau\uv\uv.exe', 'launcher\FestaBerau\app\streamlit_app.py',
+                         'launcher\FestaBerau\venv', 'launcher\FestaBerau\data\festa.log') {
+            if (-not (Test-Path $p)) { throw "missing: $p" }
+          }
+          Write-Host 'Portable folder OK: launcher\FestaBerau'
 
   release:
     name: Publish GitHub Release

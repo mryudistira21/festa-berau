@@ -75,8 +75,13 @@ results. Download both from the
 | `FestaBerau-Windows.zip` | Extract → run `FestaBerau.exe` | Opens in its own window; no install, no Python needed; ~100+ MB |
 | `Jalankan-Festa.bat` | Double-click | Tiny; first run downloads Python + packages (needs internet); always runs the latest `main` |
 
-Both keep data in `%LOCALAPPDATA%\FestaBerau`. Windows SmartScreen warns about
-unsigned apps: **More info → Run anyway**.
+Both are **portable**: the database and log live in a `data\` folder next to
+`FestaBerau.exe`, and the `.bat` keeps everything (Python, code, data) in a
+`FestaBerau\` folder next to itself. Deleting the folder uninstalls everything.
+If that folder is read-only (e.g. under Program Files), they fall back to
+`%LOCALAPPDATA%\FestaBerau`. To update the `.exe`, extract the new zip over the old
+folder (the zip has no `data\` folder, so the database is kept).
+Windows SmartScreen warns about unsigned apps: **More info → Run anyway**.
 
 **Publishing a new version:** push a tag and GitHub Actions builds the `.exe`,
 smoke-tests it on Windows, and creates the Release with both files:

@@ -12,10 +12,12 @@ Modes
                          headlessly; exit code 0 = OK (used by CI)
   --festa-server PORT    internal: the Streamlit server child process
 
-Data (SQLite database, log) lives in %LOCALAPPDATA%\\FestaBerau, so it survives
-app updates.
+Data (SQLite database, log) is portable: it lives in a data\\ folder next to
+FestaBerau.exe (or next to Jalankan-Festa.bat), falling back to
+%LOCALAPPDATA%\\FestaBerau when that folder is read-only.
 """
 import argparse
+import functools
 import importlib
 import os
 import socket
@@ -47,12 +49,37 @@ font-family:'Segoe UI',system-ui,sans-serif"><div style="text-align:center">
 # --------------------------------------------------------------------------- #
 # Paths and helpers
 # --------------------------------------------------------------------------- #
+def _writable(folder: str) -> bool:
+    try:
+        os.makedirs(folder, exist_ok=True)
+        probe = os.path.join(folder, ".write-test")
+        with open(probe, "w", encoding="utf-8") as f:
+            f.write("ok")
+        os.remove(probe)
+        return True
+    except OSError:
+        return False
+
+
+@functools.lru_cache(maxsize=1)
 def user_dir() -> str:
+    """Folder that holds data\\ (database + log). Portable by default:
+      1. FESTA_HOME (set by Jalankan-Festa.bat: the FestaBerau folder next to it)
+      2. the folder of FestaBerau.exe
+      3. %LOCALAPPDATA%\\FestaBerau, if the above is read-only (e.g. Program Files)
+    """
+    candidates = []
+    if os.environ.get("FESTA_HOME"):
+        candidates.append(os.environ["FESTA_HOME"])
+    if FROZEN:
+        candidates.append(os.path.dirname(os.path.abspath(sys.executable)))
     root = os.environ.get("LOCALAPPDATA") or os.path.join(
         os.path.expanduser("~"), ".local", "share")
-    path = os.path.join(root, "FestaBerau")
-    os.makedirs(os.path.join(path, "data"), exist_ok=True)
-    return path
+    candidates.append(os.path.join(root, "FestaBerau"))
+    for base in candidates:
+        if _writable(os.path.join(base, "data")):
+            return base
+    return candidates[-1]
 
 
 def default_db_path() -> str:
@@ -60,7 +87,7 @@ def default_db_path() -> str:
 
 
 def log_path() -> str:
-    return os.path.join(user_dir(), "festa.log")
+    return os.path.join(user_dir(), "data", "festa.log")
 
 
 def _ensure_streams() -> None:
